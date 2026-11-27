@@ -62,35 +62,35 @@ The complete automated test suite was executed via the Maven Wrapper:
 
 ### Detailed Breakdown of the 27 Tests:
 
-| # | Test Class | Test Method Name | Verification Objective | Result |
+| # | Test Class | Test Method Name (from Surefire Reports) | Verification Objective | Result |
 | :---: | :--- | :--- | :--- | :---: |
-| 1 | `AnalysisControllerTest` | `testAnalyzeJobSuccess` | Validates standard job text analysis and score generation | **PASS** |
-| 2 | `AnalysisControllerTest` | `testAnalyzeJobEmptyTextReturnsBadRequest` | Verifies validation rejection on empty input payload | **PASS** |
-| 3 | `AnalysisControllerTest` | `testGuestUserQuotaDecrements` | Asserts guest check 1 decrements quota to 1 | **PASS** |
-| 4 | `AnalysisControllerTest` | `testGuestUserQuotaExceeded` | Enforces HTTP 403 Forbidden on 3rd unauthenticated attempt | **PASS** |
-| 5 | `AnalysisControllerTest` | `testExtractPdfSuccess` | Verifies PDFBox text extraction from digital PDF streams | **PASS** |
-| 6 | `AnalysisControllerTest` | `testExtractPdfEmptyFileRejection` | Asserts bad request on empty file upload | **PASS** |
-| 7 | `AnalysisControllerTest` | `testExtractPdfInvalidExtension` | Validates rejection of non-PDF file extensions | **PASS** |
-| 8 | `AnalysisControllerTest` | `testLoggedInUserUnlimitedChecks` | Confirms authenticated sessions bypass guest quotas | **PASS** |
-| 9 | `AnalysisControllerTest` | `testHistoryRetrievalForUser` | Verifies retrieval of user's personal verification records | **PASS** |
-| 10 | `AnalysisControllerTest` | `testHistoryEmptyWhenNotLoggedIn` | Verifies unauthenticated calls to history return empty list | **PASS** |
-| 11 | `AuthControllerTest` | `testUserRegistrationSuccess` | Tests user registration and BCrypt password hashing | **PASS** |
-| 12 | `AuthControllerTest` | `testRegistrationFailsForShortUsernameOrPassword` | Enforces minimum length constraints (user >= 3, pass >= 4) | **PASS** |
-| 13 | `AuthControllerTest` | `testDuplicateRegistrationFails` | Prevents registration collisions on existing usernames | **PASS** |
-| 14 | `AuthControllerTest` | `testLoginSuccessAndSessionPersistence` | Tests session cookie initialization on valid credentials | **PASS** |
-| 15 | `AuthControllerTest` | `testLoginWithInvalidPasswordFails` | Confirms HTTP 401 Unauthorized on incorrect password | **PASS** |
-| 16 | `HealthCheckControllerTest` | `testPingEndpointReturnsUp` | Tests `/api/ping` returns `status: UP` and framework info | **PASS** |
-| 17 | `RiskAnalysisServiceTest` | `testCleanLegitimateJobPosting` | Verifies legitimate job description produces score 0 | **PASS** |
-| 18 | `RiskAnalysisServiceTest` | `testUnrealisticSalaryPattern` | Validates regex detection of exorbitant compensation promises | **PASS** |
-| 19 | `RiskAnalysisServiceTest` | `testUpfrontFeePattern` | Validates regex detection of registration fees & security deposits | **PASS** |
-| 20 | `RiskAnalysisServiceTest` | `testSuspiciousCommunicationChannels` | Validates regex detection of WhatsApp/Telegram recruiters | **PASS** |
-| 21 | `RiskAnalysisServiceTest` | `testUrgencyAndPressureTactics` | Validates regex detection of artificial hiring urgency | **PASS** |
-| 22 | `RiskAnalysisServiceTest` | `testVagueJobDescription` | Validates regex detection of non-specific roles and no-skill claims | **PASS** |
-| 23 | `RiskAnalysisServiceTest` | `testScoreBoundingAt100` | Asserts mathematical capping at 100 on multi-indicator hits | **PASS** |
-| 24 | `AnalysisHistoryServiceTest` | `testSaveAnalysisRecord` | Confirms JPA entity persistence into database | **PASS** |
-| 25 | `AnalysisHistoryServiceTest` | `testFindHistoryByUserId` | Validates retrieval filtered strictly by user foreign key | **PASS** |
-| 26 | `AnalysisHistoryServiceTest` | `testUserHistoryDataIsolation` | Confirms User A cannot view User B's verification records | **PASS** |
-| 27 | `AnalysisHistoryServiceTest` | `testDeleteHistoryRecord` | Validates individual verification record deletion | **PASS** |
+| 1 | `AnalysisControllerTest` | `testAuthenticatedUserHasUnlimitedChecks` | Confirms authenticated sessions bypass guest analysis quotas | **PASS** |
+| 2 | `AnalysisControllerTest` | `testExtractPdfSuccess` | Verifies Apache PDFBox text extraction from digital PDF streams | **PASS** |
+| 3 | `AnalysisControllerTest` | `testEmptyPayloadReturnsBadRequest` | Verifies HTTP 400 validation rejection on empty input payload | **PASS** |
+| 4 | `AnalysisControllerTest` | `testAuthenticatedUserHistoryReturnsRecords` | Verifies retrieval of user's personal verification records | **PASS** |
+| 5 | `AnalysisControllerTest` | `testAnalyzeCallsSaveHistoryWhenAuthenticated` | Verifies automatic history persistence into H2 on analysis | **PASS** |
+| 6 | `AnalysisControllerTest` | `testGuestHistoryReturnsEmptyList` | Verifies unauthenticated guest calls to history return empty list | **PASS** |
+| 7 | `AnalysisControllerTest` | `testTwoFreeChecksLimitEnforcedForGuests` | Enforces HTTP 403 Forbidden after 2 free guest analyses | **PASS** |
+| 8 | `AnalysisControllerTest` | `testExtractPdfWithNonPdfFileFails` | Validates rejection of non-PDF file extensions | **PASS** |
+| 9 | `AnalysisControllerTest` | `testCleanAdvertisementReturnsLowRisk` | Verifies legitimate job description produces score 0 (Low Risk) | **PASS** |
+| 10 | `AnalysisControllerTest` | `testScamAdvertisementReturnsHighRiskWithEvidence` | Validates high risk classification & evidence extraction | **PASS** |
+| 11 | `AuthControllerTest` | `testLoginSuccessAndSessionPersistence` | Tests session cookie initialization on valid credentials | **PASS** |
+| 12 | `AuthControllerTest` | `testLoginWithInvalidPasswordFails` | Confirms HTTP 401 Unauthorized on incorrect password | **PASS** |
+| 13 | `AuthControllerTest` | `testUserRegistrationSuccess` | Tests user registration and BCrypt password hashing | **PASS** |
+| 14 | `AuthControllerTest` | `testRegistrationFailsForShortUsernameOrPassword` | Enforces minimum length constraints (user >= 3, pass >= 4) | **PASS** |
+| 15 | `AuthControllerTest` | `testDuplicateRegistrationFails` | Prevents registration collisions on existing usernames | **PASS** |
+| 16 | `HealthCheckControllerTest` | `testPingEndpointReturnsStatusUp` | Tests `/api/ping` returns `status: UP` and framework info | **PASS** |
+| 17 | `AnalysisHistoryServiceTest` | `testGetUserHistoryReturnsEmptyListForNullUser` | Validates null-safe query handling for unauthenticated users | **PASS** |
+| 18 | `AnalysisHistoryServiceTest` | `testGetUserHistoryReturnsSavedRecords` | Validates retrieval filtered strictly by user foreign key | **PASS** |
+| 19 | `AnalysisHistoryServiceTest` | `testSaveHistoryTruncatesSnippetAt80Chars` | Confirms safe text snippet truncation to prevent database overflow | **PASS** |
+| 20 | `AnalysisHistoryServiceTest` | `testSaveHistoryLinksUserWhenUserIdProvided` | Confirms JPA foreign key user_id association in H2 DB | **PASS** |
+| 21 | `RiskAnalysisServiceTest` | `testCleanJobAdvertisement` | Verifies legitimate job description produces score 0 | **PASS** |
+| 22 | `RiskAnalysisServiceTest` | `testKeywordDeduplicationPreventsInflation` | Confirms repeated keywords do not inflate indicator score | **PASS** |
+| 23 | `RiskAnalysisServiceTest` | `testEmptyAndNullInput` | Validates null and empty string resilience without exceptions | **PASS** |
+| 24 | `RiskAnalysisServiceTest` | `testModerateAdUrgencyAndContact` | Validates regex detection of WhatsApp/Telegram recruiters & urgency | **PASS** |
+| 25 | `RiskAnalysisServiceTest` | `testGuaranteedPlacementOnly` | Validates regex detection of 100% job guarantee claims | **PASS** |
+| 26 | `RiskAnalysisServiceTest` | `testRegistrationFeeOnly` | Validates regex detection of upfront application/registration fees | **PASS** |
+| 27 | `RiskAnalysisServiceTest` | `testCompoundHighRiskScamCappedAt100` | Asserts mathematical capping at 100 on multi-indicator hits | **PASS** |
 
 ---
 
