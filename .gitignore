@@ -36,6 +36,9 @@ venv.bak/
 # SQLite database
 *.db
 *.sqlite3
+data/
+*.mv.db
+*.trace.db
 
 # Maven / Java
 target/
@@ -63,3 +66,4 @@ target/
 # OS generated files
 .DS_Store
 Thumbs.db
+

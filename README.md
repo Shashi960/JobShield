@@ -1,158 +1,236 @@
 # JobShield — Evidence-Based Job Opportunity Verification and Risk Assessment System
 
-> **Interim Project Prototype (Day 2)**  
-> Built for MCA Interim Project Evaluation
+> **MCA Phase 1 Project Demonstration**  
+> **Backend:** Java 21 / Spring Boot 3.4.2 (Monolithic Architecture)  
+> **Frontend:** Semantic HTML5, CSS3, Vanilla JavaScript (ES6)  
+> **Database:** In-Memory H2 (Local Demo) / MySQL Ready  
+> **Security:** Spring Security 6 with BCrypt Password Hashing  
 
 ---
 
 ## 1. Project Introduction & Problem Statement
 
-Online job fraud has grown dramatically with the proliferation of fraudulent job postings, impersonated corporate recruiters, advance-fee scams, and deceptive data entry vacancies on social media and messaging channels. Fresh graduates and students are particularly vulnerable to scams demanding "registration fees", "laptop security deposits", or confidential banking credentials under the guise of direct appointment letters.
+Online job fraud has grown dramatically with fake recruitment campaigns, impersonated corporate HRs, advance-fee scams, and deceptive work-from-home vacancies on LinkedIn, Telegram, and WhatsApp. Fresh graduates and students are particularly vulnerable to scams demanding "mandatory registration fees", "laptop security deposits", or confidential banking OTPs under the pretense of immediate appointment letters.
 
-**JobShield** is an evidence-based risk assessment system that scans recruitment text, identifies suspicious indicators, calculates an explainable risk score (0–100), presents matched textual evidence, and guides users through practical verification steps before they share money or sensitive information.
+**JobShield** is an explainable, evidence-based verification system. It accepts job advertisement text, scans it against **6 weighted fraudulent pattern indicators**, extracts surrounding textual context as verifiable evidence, calculates a normalized risk score ($0$ to $100$), classifies the vacancy into one of three risk tiers, and provides concrete safety recommendations.
 
-> **Disclaimer:** JobShield performs a preliminary, rule-based screening based on common scam patterns. It does not provide legal advice or guarantee whether a job posting is genuine or fraudulent.
+### Key Highlights:
+- **Zero External AI / Cloud Dependency:** 100% deterministic, explainable, and reproducible scoring.
+- **Fair Trial Access Model:** 2 free trial analyses per guest browser session; unlimited analyses and personal scan history upon user registration and login.
+- **Explainable Evidence:** Verbatim snippets ($\pm 40$ characters) extracted from the advertisement showing exactly where each red flag occurred.
 
 ---
 
 ## 2. Technology Stack
 
-- **Backend:** Python 3.14, Flask 3.1
-- **Database:** SQLite 3 (Python standard library `sqlite3` — zero external database dependencies)
-- **Frontend:** Semantic HTML5, Responsive CSS3, Vanilla JavaScript (ES6)
-- **Text Processing:** Python standard library `re` (Regular Expressions)
-- **Architecture:** Modular, transparent, explainable rule engine with zero external AI APIs or bloated dependencies.
+| Layer | Technology | Purpose & Educational Note |
+|---|---|---|
+| **Language** | Java 21 LTS | Strongly-typed, robust memory management, enterprise industry standard. |
+| **Framework** | Spring Boot 3.4.2 | Inversion of Control (IoC), Dependency Injection, embedded Tomcat server. |
+| **Web Layer** | Spring Web (MVC REST) | Serves static frontend files and exposes RESTful JSON endpoints. |
+| **Security Layer** | Spring Security 6 & BCrypt | BCrypt password hashing (cost factor 10), server-side HTTP session management. |
+| **Persistence** | Spring Data JPA (Hibernate) | Object-Relational Mapping (ORM) and repository queries. |
+| **Database** | In-Memory H2 (Default) | Embedded zero-setup database for evaluation demo (MySQL configured in properties). |
+| **Build Tool** | Apache Maven Wrapper (`mvnw.cmd`) | Reproducible build lifecycle without requiring global Maven installation. |
+| **Frontend** | HTML5, CSS3, Vanilla JavaScript (ES6) | Lightweight, responsive single-page application with zero framework bloat. |
+| **Testing** | JUnit 5, Mockito, MockMvc | Automated unit and integration test suite (25 passing tests). |
 
 ---
 
-## 3. Directory Structure and File Roles
+## 3. Software Prerequisites
+
+To run and evaluate this project, you only need:
+1. **Java Development Kit (JDK) 21 or later** installed (`java -version`).
+2. An internet connection on first run (so Maven can resolve dependencies if needed).
+3. Any modern web browser (Google Chrome, Microsoft Edge, Mozilla Firefox).
+
+---
+
+## 4. Standardized Project Directory Structure
 
 ```text
 JobShield/
-├── app.py                # Flask application routes, auth sessions & HTTP request handling
-├── database.py           # SQLite user authentication & analysis history persistence
-├── risk_analyzer.py      # Core rule engine, regex matching, evidence extraction & scoring formula
-├── test_jobshield.py     # Automated test suite executing 6 mandatory test scenarios
-├── jobshield.db          # SQLite database storing users and history (auto-created on startup)
-├── requirements.txt      # Minimal dependency declaration (Flask)
-├── README.md             # Project documentation, architecture & evaluation guide
-├── templates/
-│   ├── index.html        # Clean, accessible user interface with presets & result cards
-│   ├── login.html        # Candidate sign-in interface
-│   └── register.html     # Candidate registration interface
-└── static/
-    ├── style.css         # Responsive styling with risk level color cues & auth forms
-    └── script.js         # Demonstration sample loaders, client validation & auto-scrolling
+├── pom.xml                               # Maven project configuration & dependencies
+├── mvnw / mvnw.cmd                       # Maven Wrapper executable scripts
+├── .mvn/                                 # Maven Wrapper binary & configuration
+├── .gitignore                            # Standard git ignore file
+├── README.md                             # Project documentation & evaluation guide
+│
+└── src/
+    ├── main/
+    │   ├── java/com/jobshield/
+    │   │   ├── JobShieldApplication.java # Application entry point (@SpringBootApplication)
+    │   │   │
+    │   │   ├── config/
+    │   │   │   └── SecurityConfig.java   # Spring Security filter chain, CSRF config, public routes
+    │   │   │
+    │   │   ├── controller/
+    │   │   │   ├── HealthCheckController.java # Diagnostic ping endpoint (GET /api/ping)
+    │   │   │   ├── AnalysisController.java    # Job analysis, guest rate-limiting, history API
+    │   │   │   └── AuthController.java        # Registration, login, logout, session status
+    │   │   │
+    │   │   ├── service/
+    │   │   │   ├── RiskAnalysisService.java   # 6 regex rules, snippet extraction, scoring engine
+    │   │   │   ├── UserService.java           # BCrypt hashing, credential validation & lookup
+    │   │   │   └── AnalysisHistoryService.java# Scan persistence, snippet truncation, queries
+    │   │   │
+    │   │   ├── model/
+    │   │   │   ├── User.java             # JPA Entity representing the 'users' table
+    │   │   │   ├── AnalysisHistory.java  # JPA Entity representing the 'analysis_history' table
+    │   │   │   ├── IndicatorMatch.java   # Value Object: rule identifier, title, weight, snippet
+    │   │   │   └── RiskResult.java       # DTO: score, category, summary, findings list
+    │   │   │
+    │   │   └── repository/
+    │   │       ├── UserRepository.java            # Spring Data JPA interface for User queries
+    │   │       └── AnalysisHistoryRepository.java # JPA interface for history ordered by ID desc
+    │   │
+    │   └── resources/
+    │       ├── application.properties    # Server port, database URL, JPA configuration
+    │       └── static/
+    │           ├── index.html            # Main single-page application & risk report UI
+    │           ├── login.html            # Candidate login interface
+    │           ├── register.html         # Candidate registration interface
+    │           ├── css/
+    │           │   └── style.css         # Responsive styling with risk-level colour coding
+    │           └── js/
+    │               └── script.js         # Frontend controller, API calls, quota badge, history
+    │
+    └── test/java/com/jobshield/
+        ├── controller/
+        │   ├── AnalysisControllerTest.java    # WebMvc tests for quotas, analyze, and history
+        │   ├── AuthControllerTest.java        # WebMvc tests for register, login, logout, and /me
+        │   └── HealthCheckControllerTest.java # Unit test for health ping
+        └── service/
+            ├── RiskAnalysisServiceTest.java   # 7 unit tests covering rules, bounds, and deduplication
+            └── AnalysisHistoryServiceTest.java# 4 unit tests verifying persistence and truncation
 ```
-
-### File Purposes
-- **`app.py`**: Accepts `GET /`, `POST /analyze`, `/register`, `/login`, and `/logout`. Handles session authentication, invokes `risk_analyzer.py`, logs to `database.py`, and renders templates.
-- **`risk_analyzer.py`**: Standalone module containing the rule catalog, pattern matching functions, snippet extractor (`extract_snippet`), and scoring/threshold logic.
-- **`database.py`**: Provides fail-safe database calls (`create_user`, `authenticate_user`, `save_analysis`, `get_recent_analyses`) using Python's built-in `sqlite3` and `werkzeug.security` password hashing.
-- **`test_jobshield.py`**: Standalone automated test script that runs 6 distinct scenarios (genuine ad, fee request, guaranteed placement, compound scam, empty input, and authentication) and asserts reproducible outcomes.
 
 ---
 
-## 4. Risk Scoring Formula & Mathematical Model
+## 5. How to Open the Project in VS Code
 
-Each detected indicator contributes a fixed weight to a raw score. To prevent score inflation from repeated keywords, each rule is evaluated and counted **at most once per advertisement**.
+1. Open **VS Code**.
+2. Click **File** &rarr; **Open Folder...** (or press `Ctrl + K, Ctrl + O`).
+3. Select the folder: `C:\Users\ADMIN\Project\JobShield`.
+4. VS Code with the Java Extension Pack will automatically detect `pom.xml` and recognize the Spring Boot project.
 
-### Indicator Catalog & Weights
-| Indicator ID | Warning Sign | Severity | Weight | Why It Is Suspicious |
+---
+
+## 6. How to Run the Application
+
+Open PowerShell in the project directory (`C:\Users\ADMIN\Project\JobShield`):
+
+### Option A: Run using Maven Wrapper (Recommended for Development)
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+### Option B: Build and Run the Packaged JAR
+```powershell
+.\mvnw.cmd package -DskipTests
+java -jar target/jobshield-backend-1.0.0.jar
+```
+
+Once started, open your web browser and navigate to:
+👉 **`http://localhost:8080`**
+
+To stop the server, press `Ctrl + C` in your terminal.
+
+---
+
+## 7. How to Run Automated Tests
+
+To execute the complete automated test suite (25 unit and integration tests):
+
+```powershell
+.\mvnw.cmd clean test
+```
+
+Expected result:
+```text
+[INFO] Results:
+[INFO] Tests run: 25, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+```
+
+---
+
+## 8. Database Configuration (H2 vs. MySQL)
+
+JobShield comes pre-configured with an **in-memory H2 database** for zero-setup demonstration. It also includes ready-to-use MySQL configuration in `src/main/resources/application.properties`.
+
+### Active Default (H2 In-Memory):
+```properties
+spring.datasource.url=jdbc:h2:mem:jobshield;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+spring.datasource.driverClassName=org.h2.Driver
+spring.jpa.database-platform=org.hibernate.dialect.H2Dialect
+spring.jpa.hibernate.ddl-auto=update
+```
+
+### To Switch to External MySQL:
+1. Open `src/main/resources/application.properties`.
+2. Comment out the H2 lines and uncomment the MySQL section:
+```properties
+spring.datasource.url=jdbc:mysql://localhost:3306/jobshield?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC
+spring.datasource.username=root
+spring.datasource.password=your_password
+spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
+spring.jpa.database-platform=org.hibernate.dialect.MySQLDialect
+spring.jpa.hibernate.ddl-auto=update
+```
+3. Restart the application. Hibernate will automatically create all tables (`users` and `analysis_history`).
+
+---
+
+## 9. Main REST API Endpoints
+
+| HTTP Method | Endpoint | Purpose | Request Body / Parameters | Access |
 |---|---|---|---|---|
-| `financial_info_request` | Sensitive Financial Information Requested | High | +30 | Legitimate employers never ask for bank passwords, ATM PINs, CVVs, or OTPs. |
-| `upfront_payment` | Upfront Fee or Registration Charge | High | +30 | Legitimate companies bear hiring costs and never charge candidates to apply or interview. |
-| `security_deposit` | Security Deposit Required | High | +25 | Demanding caution money for equipment or laptops is a classic advance-fee tactic. |
-| `guaranteed_placement` | Guaranteed Job / Direct Offer Without Interview | Medium | +20 | 100% placement guarantees and direct appointment letters without interviews are deceptive. |
-| `artificial_urgency` | Artificial Urgency & Pressure Tactics | Medium | +15 | "Pay within 2 hours" or "only 2 seats left" panic candidates into acting before verifying. |
-| `unprofessional_contact` | Unofficial Contact or Free Domain | Low | +15 | Corporate recruiters use corporate domains, not WhatsApp-only or free @gmail.com accounts. |
-
-### Mathematical Normalization
-Let $M$ be the set of unique rules matched against the input text. Each rule $r_i$ has a weight $w_i$.
-
-$$\text{Raw Score} = \sum_{r_i \in M} w_i$$
-$$\text{Final Risk Score} = \min(100, \text{Raw Score})$$
-
-### Risk Category Thresholds
-- **0 – 24 (Low Risk):** Minimal or no common scam patterns detected.
-  *Note:* A low score indicates the absence of configured red flags, but does not certify that a job is genuine.
-- **25 – 49 (Needs Verification):** Moderate warning signs detected (e.g. artificial urgency, unofficial contact channels). Detailed verification required.
-- **50 – 100 (High Verification Risk):** Severe warning signs detected (e.g. upfront fee, deposit, or sensitive financial requests). Strong probability of deceptive recruitment.
+| `GET` | `/api/ping` | Health check endpoint | None | Public |
+| `GET` | `/api/quota` | Checks current session checks remaining | None | Public |
+| `POST` | `/api/analyze` | Evaluates job ad risk score & evidence | `{"job_text": "..."}` | 2 Free for Guest; Unlimited for Logged In |
+| `POST` | `/api/auth/register` | Registers a new user with BCrypt | `{"username": "...", "password": "..."}` | Public |
+| `POST` | `/api/auth/login` | Authenticates user & creates session | `{"username": "...", "password": "..."}` | Public |
+| `POST` | `/api/auth/logout` | Invalidates current HTTP session | None | Authenticated |
+| `GET` | `/api/auth/me` | Returns current login status | None | Public |
+| `GET` | `/api/history` | Returns personal scan history | None | User specific (Empty for guest) |
 
 ---
 
-## 5. Installation and Execution Instructions
+## 10. How Frontend Communicates with Backend
 
-### Prerequisites
-- Python 3.10+ installed
-
-### Step 1: Install Dependencies
-Open terminal / command prompt in the `JobShield` directory:
-```powershell
-pip install -r requirements.txt
-```
-
-### Step 2: Run the Automated Test Suite
-Verify that all rules, thresholds, and server handlers pass:
-```powershell
-python test_jobshield.py
-```
-
-### Step 3: Start the Web Application
-```powershell
-python app.py
-```
-
-### Step 4: Open in Web Browser
-Navigate to:
-```
-http://127.0.0.1:5000
-```
+JobShield uses a clean, decoupled architecture:
+1. The browser loads static files (`index.html`, `style.css`, `script.js`) served by Spring Boot's embedded Tomcat server.
+2. When the user enters job text and clicks **Analyze Advertisement**, JavaScript's native `fetch()` sends an asynchronous HTTP `POST` request to `/api/analyze` with a JSON payload:
+   ```json
+   { "job_text": "Immediate opening! Pay registration fee of Rs 1000..." }
+   ```
+3. Spring Boot's `AnalysisController` receives the request, delegates scoring to `RiskAnalysisService`, logs the result if the user is authenticated, and responds with a JSON object:
+   ```json
+   {
+       "score": 30,
+       "category": "Needs Verification",
+       "categorySlug": "needs-verification",
+       "findings": [ ... ],
+       "checks_remaining": 1,
+       "unlimited": false
+   }
+   ```
+4. JavaScript dynamically renders the risk meter, badges, and verbatim evidence snippets without reloading the page.
 
 ---
 
-## 6. Test Cases and Actual Results
+## 11. Explanation of Important Java Packages (For MCA Viva)
 
-These seven scenarios are permanently codified in `test_jobshield.py` and have been executed with 100% pass rate:
-
-| Test Case | Description & Input Features | Expected Score & Formula | Actual Result | Status |
-|---|---|---|---|---|
-| **Test Case 1** | Genuine Tech Job (Apex Innovations / TechCorp, formal interview stages, official portal link) | Score: 0 (No rules matched)<br>Category: Low Risk | Score: 0/100<br>Category: Low Risk | **PASSED** |
-| **Test Case 2** | Registration Fee Request ("mandatory registration fee of Rs. 1,500") | Score: 30 (`upfront_payment` = 30)<br>Category: Needs Verification | Score: 30/100<br>Category: Needs Verification | **PASSED** |
-| **Test Case 3** | Guaranteed Placement Claim ("100% guaranteed placement without interview") | Score: 20 (`guaranteed_placement` = 20)<br>Category: Low Risk (Threshold < 25) | Score: 20/100<br>Category: Low Risk | **PASSED** |
-| **Test Case 4** | Compound Scam Ad (Guaranteed job + deposit + registration fee + urgency + bank OTP) | Raw: $20+25+30+15+30=120$<br>Capped: $\min(100, 120) = 100$<br>Category: High Verification Risk | Score: 100/100<br>Category: High Verification Risk | **PASSED** |
-| **Test Case 5** | Empty / Whitespace-only Input (`"   \n\t  "`) | Rejection with alert notice; no false 0-score badge | Form re-rendered with alert banner | **PASSED** |
-| **Test Case 6** | User Authentication & History Binding | Register account, sign in, verify personal history saved to user | Session established; personal history bound | **PASSED** |
-| **Test Case 7** | 2-Free-Check Limit for Unregistered Guests | Guest scans allowed for first 2 checks; 3rd check blocked with sign-in prompt | 2 checks allowed, 3rd blocked with sign-in call-to-action | **PASSED** |
-
----
-
-## 7. Current Limitations
-
-1. **Text-Only Evaluation**: Analyzes pasted text; does not yet extract text from uploaded PDF offer letters or screenshot images (OCR).
-2. **Rule-Based Regex Coverage**: Detects patterns defined in the indicator catalog. Sophisticated scammers who use novel phrasing without typical keywords may not be flagged.
-3. **No External Network Probing**: Does not perform live WHOIS domain age lookups or live company verification against national business registries (e.g. MCA portal).
-
----
-
-## 8. Completed vs. Pending Features
-
-### Completed Features (Day 1 & Day 2)
-- [x] Responsive web interface (HTML5, CSS3, Vanilla JavaScript).
-- [x] Flask backend with validated `GET` and `POST` routes.
-- [x] Rule-based risk analyzer with 6 red-flag categories and regex pattern matching.
-- [x] Contextual evidence snippet extractor.
-- [x] Documented mathematical normalization formula (capped at 100).
-- [x] Transparent explanation of Risk Score vs. Matched Evidence.
-- [x] Clear disclaimer that Low Risk does not equal guaranteed authentic.
-- [x] SQLite analysis history logging (`database.py`) and recent history table.
-- [x] User authentication (Registration, Login, Password Hashing, Logout) and personal history isolation.
-- [x] Freemium rate-limiting: 2 free trial checks for unregistered guests; unlimited checks upon sign in / registration.
-- [x] 1-click demonstration sample loader toolbar.
-- [x] Automated test suite (`test_jobshield.py`) covering all 7 core scenarios.
-
-### Pending Features (Remaining 2-Month Plan)
-- [ ] **Month 1 (Sprint 1): Document & File Parsing**: Add PDF and image upload support (using `pypdf` and `pytesseract` for OCR).
-- [ ] **Month 1 (Sprint 2): Domain & Email Verification**: Add automated domain age checking (WHOIS) and MX record lookup to catch newly created fake company domains.
-- [ ] **Month 2 (Sprint 3): Machine Learning Ensemble**: Train a complementary Naive Bayes / Logistic Regression text classifier on verified scam corpora to work alongside the rule engine.
-- [ ] **Month 2 (Sprint 4): PDF Report Export**: Allow users to download a formatted PDF verification report to share with student counseling cells or authorities.
+- **`com.jobshield`**: Contains `JobShieldApplication.java`, the main entry point annotated with `@SpringBootApplication`. It bootstraps Spring's IoC container and starts Tomcat.
+- **`com.jobshield.controller`**: Handles HTTP web requests and maps URLs to handler methods. Validates inputs, handles HTTP status codes (such as HTTP `429 Too Many Requests` when guest quota is exceeded), and returns JSON data.
+- **`com.jobshield.service`**: Holds core business logic.
+  - `RiskAnalysisService`: Evaluates the 6 regex rules, extracts surrounding $\pm 40$-character evidence snippets, calculates deduplicated scores, and classifies into risk categories.
+  - `UserService`: Manages BCrypt password hashing and user validation.
+  - `AnalysisHistoryService`: Saves analysis results to the database and retrieves user-specific history.
+- **`com.jobshield.model`**: Entity classes and Data Transfer Objects.
+  - `User`: JPA entity mapped to the `users` table.
+  - `AnalysisHistory`: JPA entity mapped to the `analysis_history` table (with `@ManyToOne` relationship to `User`).
+  - `RiskResult` & `IndicatorMatch`: Clean data holders for scores, categories, and findings.
+- **`com.jobshield.repository`**: Spring Data JPA interfaces extending `JpaRepository`. Spring dynamically generates SQL implementations at runtime based on method names (e.g., `findByUserIdOrderByIdDesc`).
+- **`com.jobshield.config`**: Contains `SecurityConfig.java`, which configures Spring Security's `SecurityFilterChain`, disables CSRF for REST APIs, permits public static assets, and manages session creation.
