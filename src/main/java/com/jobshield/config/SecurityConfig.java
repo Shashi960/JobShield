@@ -10,7 +10,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
- * SecurityConfig — Configures BCrypt password hashing and HTTP request permissions.
+ * SecurityConfig — Configures BCrypt password hashing and HTTP request
+ * permissions.
  */
 @Configuration
 @EnableWebSecurity
@@ -26,7 +27,7 @@ public class SecurityConfig {
         http
                 // Disable CSRF for REST APIs to allow straightforward AJAX POST calls
                 .csrf(AbstractHttpConfigurer::disable)
-                
+
                 // Allow public access to all front-end pages and API endpoints
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
@@ -37,14 +38,13 @@ public class SecurityConfig {
                                 "/css/**",
                                 "/js/**",
                                 "/api/**",
-                                "/h2-console/**"
-                        ).permitAll()
-                        .anyRequest().authenticated()
-                )
-                
+                                "/h2-console/**")
+                        .permitAll()
+                        .anyRequest().authenticated())
+
                 // Allow H2 console frames
                 .headers(headers -> headers.frameOptions(frame -> frame.disable()))
-                
+
                 // Disable default HTTP Basic popup and default form login
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable);
