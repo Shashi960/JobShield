@@ -1,17 +1,20 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>JobShield — Job Opportunity Risk Assessment</title>
     <link rel="stylesheet" href="/css/style.css">
 </head>
+
 <body>
     <header class="site-header">
         <div class="container header-container">
             <div>
                 <h1 class="brand-title"><a href="/" class="brand-link">JobShield</a></h1>
-                <p class="brand-subtitle">Evidence-Based Job Opportunity Verification and Risk Assessment System (Spring Boot)</p>
+                <p class="brand-subtitle">Evidence-Based Job Opportunity Verification and Risk Assessment System (Spring
+                    Boot)</p>
             </div>
             <nav class="nav-links" id="auth-nav">
                 <!-- Populated dynamically via script.js -->
@@ -55,7 +58,8 @@
                 </div>
 
                 <p class="section-description">
-                    Paste text or upload a job document/screenshot to check for suspicious indicators and scam red flags.
+                    Paste text or upload a job document/screenshot to check for suspicious indicators and scam red
+                    flags.
                 </p>
 
                 <!-- Input Method Switcher (Text vs. PDF vs. Screenshot) -->
@@ -80,7 +84,8 @@
                         <input type="file" id="pdf-file-input" accept="application/pdf" style="display: none;">
                         <button type="button" class="btn btn-outline" id="pdf-browse-btn">Choose PDF File</button>
                         <div class="upload-status-indicator" id="pdf-status" style="display: none;">
-                            <span class="spinner-inline"></span> <span id="pdf-status-text">Parsing PDF with Apache PDFBox...</span>
+                            <span class="spinner-inline"></span> <span id="pdf-status-text">Parsing PDF with Apache
+                                PDFBox...</span>
                         </div>
                     </div>
                 </div>
@@ -90,32 +95,37 @@
                     <div class="dropzone" id="screenshot-dropzone">
                         <div class="dropzone-icon">🖼️</div>
                         <h3>Upload Recruitment Screenshot</h3>
-                        <p>Drag and drop an image (WhatsApp, Telegram, LinkedIn, Instagram ad) or press <strong>Ctrl + V</strong> to paste from clipboard</p>
+                        <p>Drag and drop an image (WhatsApp, Telegram, LinkedIn, Instagram ad) or press <strong>Ctrl +
+                                V</strong> to paste from clipboard</p>
                         <input type="file" id="screenshot-file-input" accept="image/*" style="display: none;">
-                        <button type="button" class="btn btn-outline" id="screenshot-browse-btn">Choose Image / Screenshot</button>
+                        <button type="button" class="btn btn-outline" id="screenshot-browse-btn">Choose Image /
+                            Screenshot</button>
                         <div class="upload-status-indicator" id="ocr-status" style="display: none;">
-                            <span class="spinner-inline"></span> <span id="ocr-status-text">Extracting text via OCR...</span>
+                            <span class="spinner-inline"></span> <span id="ocr-status-text">Extracting text via
+                                OCR...</span>
                         </div>
                     </div>
                     <div class="screenshot-preview-container" id="screenshot-preview-container" style="display: none;">
                         <img id="screenshot-preview-img" alt="Screenshot preview">
-                        <button type="button" class="btn-remove-preview" id="remove-preview-btn" title="Remove image">&times;</button>
+                        <button type="button" class="btn-remove-preview" id="remove-preview-btn"
+                            title="Remove image">&times;</button>
                     </div>
                 </div>
 
                 <!-- Extracted Text Notice Badge -->
                 <div class="extracted-badge" id="extracted-badge" style="display: none;">
                     <span class="extracted-icon">✓</span>
-                    <span id="extracted-badge-text">Extracted text loaded into editor below. Review and click Analyze!</span>
+                    <span id="extracted-badge-text">Extracted text loaded into editor below. Review and click
+                        Analyze!</span>
                 </div>
 
                 <!-- Quick Demo Sample Buttons -->
-                <div class="samples-toolbar" id="samples-toolbar">
+                <!--   <div class="samples-toolbar" id="samples-toolbar">
                     <span class="samples-label">Load Test Example:</span>
                     <button type="button" class="btn btn-sm btn-sample" data-sample="legitimate">1. Genuine Job</button>
                     <button type="button" class="btn btn-sm btn-sample" data-sample="moderate">2. Needs Verification</button>
                     <button type="button" class="btn btn-sm btn-sample" data-sample="high_risk">3. High Risk Scam</button>
-                </div>
+                </div> -->
 
                 <!-- Error Banner -->
                 <div class="alert alert-warning" id="alert-banner" style="display: none;" role="alert">
@@ -127,7 +137,9 @@
                     <div class="limit-banner-content">
                         <h3>Free Checks Limit Reached (2 / 2 Used)</h3>
                         <p>
-                            You have used your <strong>2 free guest checks</strong>. To unlock <strong>unlimited job verifications</strong> and save your analysis history, please sign in or create a free account.
+                            You have used your <strong>2 free guest checks</strong>. To unlock <strong>unlimited job
+                                verifications</strong> and save your analysis history, please sign in or create a free
+                            account.
                         </p>
                         <div class="limit-banner-actions">
                             <a href="/register.html" class="btn btn-primary">Create Free Account</a>
@@ -139,13 +151,9 @@
                 <form id="job-form">
                     <div class="form-group">
                         <label for="job_text">Job Advertisement Text:</label>
-                        <textarea 
-                            id="job_text" 
-                            name="job_text" 
-                            rows="9" 
-                            placeholder="Paste job posting content here (e.g. job description, compensation details, interview instructions, payment requests)..." 
-                            required
-                        ></textarea>
+                        <textarea id="job_text" name="job_text" rows="9"
+                            placeholder="Paste job posting content here (e.g. job description, compensation details, interview instructions, payment requests)..."
+                            required></textarea>
                     </div>
 
                     <div class="form-actions">
@@ -162,15 +170,18 @@
                         <h2>Assessment Results</h2>
                         <div id="history-save-notification" class="history-save-notification" style="display: none;">
                             <span class="save-icon">✓</span> Saved to History
-                            <button type="button" class="btn-link" id="goto-history-btn">View in History Tab &rarr;</button>
+                            <button type="button" class="btn-link" id="goto-history-btn">View in History Tab
+                                &rarr;</button>
                         </div>
                     </div>
                     <!-- Export Report Actions (PDF & Screenshot) -->
                     <div class="report-export-toolbar" id="report-export-toolbar">
-                        <button type="button" class="btn btn-sm btn-export" id="download-pdf-btn" title="Save or Print Official JobShield Verification Report (PDF)">
+                        <button type="button" class="btn btn-sm btn-export" id="download-pdf-btn"
+                            title="Save or Print Official JobShield Verification Report (PDF)">
                             <span>📥 Download PDF Report</span>
                         </button>
-                        <button type="button" class="btn btn-sm btn-export" id="download-screenshot-btn" title="Download High-Resolution Image Screenshot of Assessment">
+                        <button type="button" class="btn btn-sm btn-export" id="download-screenshot-btn"
+                            title="Download High-Resolution Image Screenshot of Assessment">
                             <span>📸 Save Screenshot</span>
                         </button>
                     </div>
@@ -198,11 +209,13 @@
                     <div class="info-columns">
                         <div class="info-col">
                             <strong id="info-score-title">The Risk Score</strong>
-                            <p>A weighted metric based on the number and severity of suspicious indicators detected in the text. Capped at 100.</p>
+                            <p>A weighted metric based on the number and severity of suspicious indicators detected in
+                                the text. Capped at 100.</p>
                         </div>
                         <div class="info-col">
                             <strong>The Matched Evidence</strong>
-                            <p>The verbatim excerpts extracted from the posting. Check these excerpts to verify context rather than relying solely on the score.</p>
+                            <p>The verbatim excerpts extracted from the posting. Check these excerpts to verify context
+                                rather than relying solely on the score.</p>
                         </div>
                     </div>
                 </div>
@@ -213,7 +226,9 @@
                     <div id="no-findings-box" class="no-findings" style="display: none;">
                         <p><strong>Zero configured warning signs were detected in this text.</strong></p>
                         <p class="no-findings-sub">
-                            Important: A low risk score is not a guarantee that this job is genuine. Fraudulent recruiters often publish realistic-looking descriptions and introduce fees later during email or phone contact. Always perform independent verification.
+                            Important: A low risk score is not a guarantee that this job is genuine. Fraudulent
+                            recruiters often publish realistic-looking descriptions and introduce fees later during
+                            email or phone contact. Always perform independent verification.
                         </p>
                     </div>
                     <ul class="findings-list" id="findings-list"></ul>
@@ -223,10 +238,15 @@
                 <div class="verification-section">
                     <h3>Practical Next Steps for Verification</h3>
                     <ul class="checklist">
-                        <li><strong>Never pay to get a job:</strong> Legitimate employers never charge candidates for application forms, interviews, training kits, or laptops.</li>
-                        <li><strong>Verify corporate registry:</strong> Check if the company is legally registered on official government registries (e.g., MCA portal in India, Companies House in the UK).</li>
-                        <li><strong>Check official careers page:</strong> Independently search the company's verified domain to see if the job opening is listed under their official careers section.</li>
-                        <li><strong>Inspect sender address:</strong> Legitimate recruiters use corporate domains (e.g. <code>@company.com</code>), not free personal accounts (e.g. <code>@gmail.com</code>, <code>@yahoo.com</code>).</li>
+                        <li><strong>Never pay to get a job:</strong> Legitimate employers never charge candidates for
+                            application forms, interviews, training kits, or laptops.</li>
+                        <li><strong>Verify corporate registry:</strong> Check if the company is legally registered on
+                            official government registries (e.g., MCA portal in India, Companies House in the UK).</li>
+                        <li><strong>Check official careers page:</strong> Independently search the company's verified
+                            domain to see if the job opening is listed under their official careers section.</li>
+                        <li><strong>Inspect sender address:</strong> Legitimate recruiters use corporate domains (e.g.
+                            <code>@company.com</code>), not free personal accounts (e.g. <code>@gmail.com</code>,
+                            <code>@yahoo.com</code>).</li>
                     </ul>
                 </div>
             </section>
@@ -294,15 +314,18 @@
                 <div class="history-state-card" id="history-empty" style="display: none;">
                     <div class="state-icon">📋</div>
                     <h3>No Analysis History Yet</h3>
-                    <p>You haven't run any job verifications under this account yet. Paste a job vacancy in the Analyze tab to test its authenticity.</p>
-                    <button type="button" class="btn btn-primary" id="empty-analyze-btn">Start Your First Verification</button>
+                    <p>You haven't run any job verifications under this account yet. Paste a job vacancy in the Analyze
+                        tab to test its authenticity.</p>
+                    <button type="button" class="btn btn-primary" id="empty-analyze-btn">Start Your First
+                        Verification</button>
                 </div>
 
                 <!-- Guest Lock State (when non-authenticated user clicks history tab) -->
                 <div class="history-state-card" id="history-guest-lock" style="display: none;">
                     <div class="state-icon">🔒</div>
                     <h3>Personal History is Available for Registered Users</h3>
-                    <p>Sign in or create a free candidate account to preserve your verification logs, view past scam flags, and enjoy unlimited checks.</p>
+                    <p>Sign in or create a free candidate account to preserve your verification logs, view past scam
+                        flags, and enjoy unlimited checks.</p>
                     <div class="state-actions">
                         <a href="/login.html" class="btn btn-secondary">Sign In</a>
                         <a href="/register.html" class="btn btn-primary">Create Free Account</a>
@@ -313,7 +336,9 @@
 
         <!-- Project Disclaimer -->
         <section class="disclaimer-card">
-            <p><strong>Disclaimer:</strong> JobShield performs a preliminary, rule-based screening based on common scam patterns. It does not provide legal advice or guarantee whether a job posting is genuine or fraudulent. Always conduct independent verification before sharing personal information or money.</p>
+            <p><strong>Disclaimer:</strong> JobShield performs a preliminary, rule-based screening based on common scam
+                patterns. It does not provide legal advice or guarantee whether a job posting is genuine or fraudulent.
+                Always conduct independent verification before sharing personal information or money.</p>
         </section>
     </main>
 
@@ -325,4 +350,5 @@
 
     <script src="/js/script.js"></script>
 </body>
+
 </html>
